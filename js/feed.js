@@ -7,11 +7,13 @@
 // "Today at Caldwell" (2026-09-23). Home is the lobby, not a third browse page: the Marketplace
 // has every listing and Events every event, so Home shows what matters to THIS student right
 // now — each section short, each ending in a doorway to the full page — and it has a bottom.
-// Top to bottom: a greeting over a campus illustration with at-a-glance chips, at most one
-// urgent banner, your next RSVP, Campus news (club posts and polls, official announcements),
-// Featured listings, this week's events, the newest listings, and clubs you do not follow yet
-// (moved up for a student who follows none, because an empty campus is the worst first
-// impression).
+// Top to bottom: a greeting, four shortcut tiles (2026-12-08 — Messages, Marketplace, Services,
+// Post; they replaced the Caldwell photo banner, Kal's choice, so Home is not tied to one school),
+// any at-a-glance chips left over (club posts, polls), at most one urgent banner, your next RSVP,
+// Campus news (club posts and polls, official announcements), Featured listings, this week's
+// events — or, while Events is switched off, New in Services — the newest listings, and clubs you
+// do not follow yet (moved up for a student who follows none, because an empty campus is the worst
+// first impression).
 //
 // Mostly this owns no data: it reads what listings.js, events.js and orgdir.js already load and
 // arranges it. Campus news is the exception — nothing else loads club posts for a student's
@@ -22,8 +24,7 @@
 // onclick handlers depend on that. boot.js must stay last.
 // ============================================================
 
-// The time of day for the Home banner — ONE answer for both the greeting and the photo, so they can
-// never disagree. Local time, not UTC: "Good evening" has to agree with the window the student is
+// The time of day for the Home greeting. Local time, not UTC: "Good evening" has to agree with the window the student is
 // looking out of. Morning 5:00–11:59, afternoon 12:00–17:59, night 18:00–4:59.
 function feedDaypart() {
   const h = new Date().getHours();
@@ -107,18 +108,37 @@ function feedMarketHTML() {
 }
 
 // Home is drawn the moment the app opens, which is almost always BEFORE the listings arrive
-// (initStudent loads them at the same time). Without this, Fresh on the Market, Featured and the
-// "new listings today" chip stayed missing until the student left Home and came back.
+// (initStudent loads them at the same time). Without this, Fresh on the Market, Featured, New in
+// Services and the tiles' counts stayed missing until the student left Home and came back.
 // renderListings() (js/listings.js) calls this after every change to the listings in memory, and it
-// redraws only those three parts: redrawing all of Home would re-run its queries and flash.
+// redraws only those parts: redrawing all of Home would re-run its queries and flash.
 function feedListingsChanged() {
   if (!document.getElementById('page-feed')?.classList.contains('active')) return;
   const market = document.getElementById('homeMarket');
   if (market) market.innerHTML = feedMarketHTML();
   const featured = document.getElementById('homeFeatured');
   if (featured) featured.innerHTML = feedFeaturedHTML();
+  const services = document.getElementById('homeServices');
+  if (services) services.innerHTML = feedServicesHTML();
+  const tiles = document.getElementById('homeTiles');
+  if (tiles) tiles.innerHTML = feedTilesHTML();
   const chips = document.getElementById('homeChips');
   if (chips) chips.innerHTML = feedChipsHTML();
+}
+
+// New in Services (2026-12-08): while Events is switched off, this row takes the place of
+// "Happening this week". Same card and sideways row as Fresh on the Market. svItems() lives in
+// js/services.js (live services only); not drawn when there are none.
+function feedServicesHTML() {
+  if (EVENTS_VISIBLE || typeof svItems !== 'function') return '';
+  const list = svItems().sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).slice(0, 8);
+  return list.length
+    ? feedSection('New in Services', 'See all', "showPage('services')", `
+        <div class="home-row home-market">
+          ${list.map(l => listingCardHTML(l, false)).join('')}
+          <button class="home-more-tile" onclick="showPage('services')">${icon('briefcase', 22)}<span>All services</span></button>
+        </div>`)
+    : '';
 }
 
 function feedSection(title, moreLabel, moreFn, bodyHtml) {
@@ -133,36 +153,53 @@ function feedSection(title, moreLabel, moreFn, bodyHtml) {
 }
 
 
-// The photo behind the Home banner (2026-10-12): Caldwell's Rosary + Aquinas Hall and the Motherhouse
-// across the lawn, in the light of the time of day — images/hero-{morning,afternoon,night}.jpg, three
-// lights of the SAME scene (cut from Kal's "Campus Through Morning, Afternoon, and Night" sheet, with
-// its painted labels removed). Only the one for now is in the page, so only it downloads (~100–145 KB).
-// Fixed width/height plus a banner whose size never depends on the photo = no layout jump on load.
-// If it fails to load it removes itself and the banner shows its own colour behind the text.
-// Decorative, so alt="". Replacing a photo: give the file a new name, or browsers keep the old one.
-function feedCampusPhoto(part) {
-  return `<img class="home-photo" src="images/hero-${part}.jpg" width="1671" height="306" alt=""
-    decoding="async" fetchpriority="high" onerror="this.remove()">`;
+// The shortcut tiles (2026-12-08): Home's top, in place of the Caldwell photo banner (Kal chose
+// tiles over a time-of-day sky or a big-type greeting, and wanted Home free of any one campus).
+// Four doors, always the same four in the same places so a thumb learns them: Messages,
+// Marketplace, Services, and Post (the tab bar's + menu). Each says what is waiting behind it —
+// a count when there is one, a plain invitation when there is not. They took over the "unread
+// messages" and "new listings today" chips, so those counts are never shown twice.
+// The big faded icon in each corner is decoration only (aria-hidden).
+function feedTilesHTML() {
+  const unread = typeof sUnreadCount === 'number' ? sUnreadCount : 0;
+  const dayAgo = Date.now() - 864e5;
+  const fresh = marketItems().filter(isListingLive).filter(l => new Date(l.created_at || 0).getTime() > dayAgo).length;
+  const services = typeof svItems === 'function' ? svItems().length : 0;
+  const tiles = [
+    ['msg',  'message', 'Messages',       unread, unread ? `${unread} unread` : 'All caught up',              "openInbox('messages')"],
+    ['mkt',  'grid',    'Marketplace',    fresh,  fresh ? `${fresh} new today` : 'Browse listings',            "showPage('listings')"],
+    ['svc',  'briefcase','Services',      0,      services ? `${services} on offer` : 'Find or offer help',    "showPage('services')"],
+    ['post', 'pencil',  'Post something', 0,      'Sell, swap or offer',                                       "requireAuth('postListing')"],
+  ];
+  return tiles.map(([key, ic, label, count, sub, fn]) => `
+    <button class="home-tile is-${key}" onclick="${fn}">
+      <span class="home-tile-top">
+        <span class="home-tile-ico">${key === 'post' ? '<span class="home-tile-plus" aria-hidden="true">+</span>' : icon(ic, 20)}</span>
+        ${count ? `<span class="home-tile-count">${count > 99 ? '99+' : count}</span>` : ''}
+      </span>
+      <span class="home-tile-label">${label}</span>
+      <span class="home-tile-sub">${esc(sub)}</span>
+      ${key === 'post' ? '<span class="home-tile-mark is-plus" aria-hidden="true">+</span>'
+                       : `<span class="home-tile-mark" aria-hidden="true">${icon(ic, 96)}</span>`}
+    </button>`).join('');
 }
 
 // At-a-glance chips: what is waiting for you, each one a doorway. Only chips with something to
-// say are drawn — "0 unread messages" is noise, not information.
+// say are drawn — "0 unread messages" is noise, not information. Unread messages and new
+// listings live on the tiles above (feedTilesHTML), so they are not repeated here.
 function feedChipsHTML() {
   const chips = [];
-  const unread = typeof sUnreadCount === 'number' ? sUnreadCount : 0;
-  if (unread) chips.push([`${unread} unread message${unread === 1 ? '' : 's'}`, "openInbox('messages')", 'message']);
   // From Campus news, once it has loaded: club posts from the last three days, and open polls
   // you have not answered. Both scroll down to the news rather than opening another page.
   const recent = _feedNews.filter(x => x.kind === 'club' && Date.now() - new Date(x.at).getTime() < 3 * _feedDay).length;
   if (recent) chips.push([`${recent} new from your clubs`, 'feedGoNews()', 'bell']);
   const waiting = _feedNews.filter(x => x.isPoll && !feedPollClosed(x) && !x.votes.some(v => v.user_id === _feedMe)).length;
   if (waiting) chips.push([`${waiting} poll${waiting === 1 ? '' : 's'} waiting for you`, 'feedGoNews()', 'check']);
-  const todayKey = evDayKey(new Date().toISOString());
-  const today = (_evFeed || []).filter(e => evDayKey(e.starts_at) === todayKey).length;
-  if (today) chips.push([`${today} event${today === 1 ? '' : 's'} today`, 'feedGoToday()', 'calendar']);
-  const dayAgo = Date.now() - 864e5;
-  const fresh = browseItems().filter(isListingLive).filter(l => new Date(l.created_at || 0).getTime() > dayAgo).length;
-  if (fresh) chips.push([`${fresh} new listing${fresh === 1 ? '' : 's'} today`, "showPage('listings')", 'grid']);
+  if (EVENTS_VISIBLE) {
+    const todayKey = evDayKey(new Date().toISOString());
+    const today = (_evFeed || []).filter(e => evDayKey(e.starts_at) === todayKey).length;
+    if (today) chips.push([`${today} event${today === 1 ? '' : 's'} today`, 'feedGoToday()', 'calendar']);
+  }
   return chips.map(([label, fn, ic]) => `<button class="home-chip" onclick="${fn}">${icon(ic, 14)}<span>${esc(label)}</span><span class="home-chip-go" aria-hidden="true">${icon('chevRight', 12)}</span></button>`).join('');
 }
 
@@ -640,21 +677,18 @@ async function renderFeed() {
 
   const first = (u.display_name || u.first || u.name || '').split(' ')[0];
   const today = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-  const schoolName = (_schoolsList || []).find(s => s.slug === u.school)?.name || '';
-  // "Your Caldwell day": the school's short name ("Caldwell University" -> "Caldwell"), so the line
-  // stays true for a student of any school; "campus" if the school is not known yet.
-  const place = schoolName.replace(/\s+(University|College)$/i, '') || 'campus';
   const part = feedDaypart();
+  // No school's name and no campus photo (2026-12-08): the greeting, then the four tiles.
   const hero = `
     <section class="home-hero is-${part}">
-      ${feedCampusPhoto(part)}
       <div class="home-hero-text">
         <p class="home-date">${esc(today)}</p>
         <h1 class="home-greet">${feedGreeting(part)}${first ? ', ' + esc(first) : ''}.</h1>
-        <p class="home-tagline">Your ${esc(place)} day, all in one place.</p>
+        <p class="home-tagline">Your day, all in one place.</p>
         ${feedBetaHTML()}
-        <div class="home-chips" id="homeChips">${feedChipsHTML()}</div>
       </div>
+      <nav class="home-tiles" id="homeTiles" aria-label="Shortcuts">${feedTilesHTML()}</nav>
+      <div class="home-chips" id="homeChips">${feedChipsHTML()}</div>
     </section>`;
 
   // Painted in passes: everything already in memory first, then what needs a query (events,
@@ -668,11 +702,14 @@ async function renderFeed() {
   body.innerHTML = hero + '<div id="homeUrgent"></div><div id="homeRate"></div><div id="homeClubsTop"></div>'
     + '<div class="home-top"><div id="homeNews"></div>'
     + '<aside class="home-aside"><div id="homeUpNext"></div><div id="feedEvents"></div></aside></div>'
-    + `<div id="homeFeatured">${feedFeaturedHTML()}</div><div id="homeRecaps"></div>`
+    + `<div id="homeFeatured">${feedFeaturedHTML()}</div><div id="homeServices">${feedServicesHTML()}</div><div id="homeRecaps"></div>`
     + `<div id="homeMarket">${feedMarketHTML()}</div><div id="homeClubsBottom"></div>`;
   feedPaintNews();   // anything already loaded from a previous visit, straight away
 
-  const res = await loadEvents();
+  // While Events is switched off (EVENTS_VISIBLE, js/config.js), Home draws none of its event parts —
+  // Up next, Happening this week, recaps, the rating prompt — because each one leads to the hidden
+  // Events page. New in Services stands in. Flip the switch back and all of it returns as it was.
+  const res = EVENTS_VISIBLE ? await loadEvents() : { ok: false };
   // Silence is right for a failure here: the rest of Home is already on screen and useful.
   if (res.ok) {
     const chips = document.getElementById('homeChips');
