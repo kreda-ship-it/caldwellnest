@@ -5389,3 +5389,50 @@ body.offline-page{min-height:100vh;margin:0;display:grid;place-items:center;padd
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
   textarea, select { font-size: 16px !important; }
 }
+
+/* ── Get the app (2026-12-08, js/pwa.js pwaGetApp) ──────────────────────────────────────────────
+   Three doors to the same thing: under Join on the front page (.lp-getapp), a slim card under the
+   Home tiles on phones (.home-getapp), and a row on Profile (a plain .profile-row). Each carries
+   data-pwa-get and is [hidden] inside the installed app — this rule makes [hidden] win over the
+   display:flex the rows and buttons have of their own. */
+[data-pwa-get][hidden]{display:none !important;}
+@media(max-width:768px){.lp-getapp{flex:1;min-width:200px;justify-content:center;}}
+@media(max-width:420px){.lp-getapp{min-width:100%;}}
+.lp-getapp{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:1.5px solid var(--brand);
+  border-radius:var(--radius-pill);background:transparent;color:var(--brand);font:600 15px 'DM Sans',sans-serif;cursor:pointer;}
+.lp-getapp:hover{background:var(--brand-pale);}
+.lp-getapp:focus-visible{outline:2px solid var(--brand-mid);outline-offset:3px;}
+
+.home-getapp{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:10px 12px;border:1px solid var(--border);
+  border-radius:18px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;text-align:left;cursor:pointer;}
+.home-getapp img{flex:none;border-radius:10px;}
+.home-getapp-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.home-getapp-text b{font-size:15px;}
+.home-getapp-text span{font-size:13px;color:var(--text-muted);}
+.home-getapp-go{flex:none;padding:7px 16px;border-radius:var(--radius-pill);background:var(--brand);color:#fff;font-size:14px;font-weight:700;}
+.home-getapp:focus-visible{outline:2px solid var(--brand-mid);outline-offset:3px;}
+
+/* The guide pop-up: steps with a small picture of what to tap, and an arrow outside the card that
+   points at the real button — down at Safari's bottom bar, up at a top-right menu. The card moves
+   to the opposite end of the screen so the arrow never sits on top of it. */
+.ga-steps{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px;text-align:left;}
+.ga-step{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--border);}
+.ga-num{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px;font-weight:700;}
+.ga-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14.5px;line-height:1.35;}
+.ga-text span{font-size:12.5px;color:var(--text-muted);}
+.ga-pic{flex:none;display:flex;align-items:center;color:var(--brand-mid);}
+.ga-pill{display:inline-grid;place-items:center;min-width:38px;height:34px;padding:0 10px;border-radius:10px;background:var(--bg-alt);
+  color:#0a66d8;font-weight:700;font-size:15px;}
+.ga-pill.is-blue{background:#0a66d8;color:#fff;}
+.ga-row{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:10px;background:var(--bg-alt);color:var(--text);font-size:11.5px;font-weight:600;line-height:1.2;max-width:118px;}
+.ga-copy{height:34px;padding:0 12px;border:0;border-radius:10px;background:var(--brand);color:#fff;font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
+.ga-note{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--text);}
+.ga-done{width:100%;}
+.ga-arrow{display:none;position:fixed;left:50%;z-index:1;color:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35));pointer-events:none;}
+#getAppModal.is-arrow-down{align-items:flex-start;}
+#getAppModal.is-arrow-down .ga-arrow{display:block;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);animation:ga-bob-down 1.2s ease-in-out infinite;}
+#getAppModal.is-arrow-up{align-items:flex-end;}
+#getAppModal.is-arrow-up .ga-arrow{display:block;top:calc(10px + env(safe-area-inset-top));left:auto;right:18px;transform:rotate(180deg);animation:ga-bob-up 1.2s ease-in-out infinite;}
+@keyframes ga-bob-down{0%,100%{transform:translate(-50%,0);}50%{transform:translate(-50%,8px);}}
+@keyframes ga-bob-up{0%,100%{transform:rotate(180deg) translateY(0);}50%{transform:rotate(180deg) translateY(8px);}}
+@media(prefers-reduced-motion:reduce){#getAppModal .ga-arrow{animation:none;}}

@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Nestrel">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2026-12-08c">
+<link rel="stylesheet" href="styles.css?v=2026-12-08d">
 <!-- Supabase, pinned to one exact version with an integrity fingerprint (2026-09-25).
      This script holds every visitor's login, so it must not change without us knowing. `@2` meant
      "whatever the newest 2.x is" — a hijacked release would have reached every visitor on its
@@ -135,6 +135,8 @@
             <span id="heroCta">Join with your school email</span>
             <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
           </button>
+          <!-- Get the app (2026-12-08, js/pwa.js pwaGetApp): hidden inside the installed app. -->
+          <button class="lp-getapp" data-pwa-get onclick="pwaGetApp()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span>Get the app</span></button>
         </div>
         <p class="hero-trust">
           <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
@@ -525,6 +527,15 @@
           <span class="profile-row-chev" aria-hidden="true">&#8250;</span>
         </button>
         <div id="orgConsoleEntry"></div>
+        <!-- Get the app (2026-12-08, js/pwa.js pwaGetApp): hidden inside the installed app. -->
+        <button class="profile-row" data-pwa-get onclick="pwaGetApp()">
+          <span class="profile-row-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+          <span class="profile-row-body">
+            <span class="profile-row-title">Get the app</span>
+            <span class="profile-row-sub">Put Nestrel on your home screen: one tap to open, and you stay signed in</span>
+          </span>
+          <span class="profile-row-chev" aria-hidden="true">&#8250;</span>
+        </button>
       </aside>
       <div class="pf-main">
         <!-- The counts live IN the tabs now: a separate row of numbers above them said the same
@@ -1544,6 +1555,21 @@
   </div>
 </div>
 
+<!-- GET THE APP guide (2026-12-08, js/pwa.js pwaGetApp / pwaGuide). For phones that cannot install with one
+     tap (every iPhone, and Android browsers without an install offer). The arrow outside the card points
+     where the button they need is: .is-arrow-down = Safari's bottom bar, .is-arrow-up = a top-right menu. -->
+<div class="modal-overlay" id="getAppModal">
+  <div class="modal kc-modal ga-modal" role="dialog" aria-modal="true" aria-labelledby="gaTitle">
+    <button class="kc-x" onclick="closeModal('getAppModal')" aria-label="Close">&times;</button>
+    <img class="kc-icon" src="/images/icons/icon-192.png" width="64" height="64" alt="">
+    <h2 class="kc-title" id="gaTitle">Get the Nestrel app</h2>
+    <p class="kc-lead">Three taps and Nestrel lives on your home screen. It opens full screen, like any app, and keeps you signed in.</p>
+    <div id="gaSteps"></div>
+    <button class="kc-primary ga-done" onclick="closeModal('getAppModal')">Got it</button>
+  </div>
+  <span class="ga-arrow" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M5 13l7 7 7-7"/></svg></span>
+</div>
+
 <!-- The return reminder (js/pwa.js pwaMaybeRemind): a small card, never more than twice. -->
 <div class="pwa-reminder" id="pwaReminder" hidden role="region" aria-label="Install Nestrel">
   <img src="/images/icons/icon-192.png" width="36" height="36" alt="">
@@ -2093,11 +2119,11 @@
 <script src="js/services.js?v=2026-10-12a"></script>
 <script src="js/search.js?v=2026-09-25a"></script>
 <script src="js/orgdir.js?v=2026-10-05c"></script>
-<script src="js/feed.js?v=2026-12-08b"></script>
+<script src="js/feed.js?v=2026-12-08c"></script>
 <script src="js/inbox.js?v=2026-10-05b"></script>
 <script src="js/feedback.js?v=2026-10-05b"></script>
 <script src="js/feedback-admin.js?v=2026-10-05b"></script>
-<script src="js/pwa.js?v=2026-10-12b"></script>
+<script src="js/pwa.js?v=2026-12-08a"></script>
 <script src="js/push.js?v=2026-10-12b"></script>
   <script src="js/boot.js?v=2026-12-08a"></script>
 

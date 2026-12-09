@@ -184,6 +184,19 @@ function feedTilesHTML() {
     </button>`).join('');
 }
 
+// Get the app (2026-12-08): a slim card under the tiles, on phones only — that is where a home-screen
+// app matters — and never inside the installed app. The tap is pwaGetApp() in js/pwa.js: a real one-tap
+// install where the phone allows it, otherwise a picture guide.
+function feedGetAppHTML() {
+  if (typeof pwaInstalled !== 'function' || pwaInstalled() || pwaPlatform() === 'desktop') return '';
+  return `
+    <button class="home-getapp" data-pwa-get onclick="pwaGetApp()">
+      <img src="/images/icons/icon-192.png" width="40" height="40" alt="">
+      <span class="home-getapp-text"><b>Get the Nestrel app</b><span>One tap from your home screen</span></span>
+      <span class="home-getapp-go">Get</span>
+    </button>`;
+}
+
 // At-a-glance chips: what is waiting for you, each one a doorway. Only chips with something to
 // say are drawn — "0 unread messages" is noise, not information. Unread messages and new
 // listings live on the tiles above (feedTilesHTML), so they are not repeated here.
@@ -688,6 +701,7 @@ async function renderFeed() {
         ${feedBetaHTML()}
       </div>
       <nav class="home-tiles" id="homeTiles" aria-label="Shortcuts">${feedTilesHTML()}</nav>
+      ${feedGetAppHTML()}
       <div class="home-chips" id="homeChips">${feedChipsHTML()}</div>
     </section>`;
 
