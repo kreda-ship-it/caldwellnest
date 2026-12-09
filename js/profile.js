@@ -459,3 +459,46 @@ function profileTab(tab, restoring = false) {
   if (!restoring) saveUiState('profileTab', tab);
 }
 
+
+// ---- "Finish your profile" nudge (2026-12-08) ----
+// Signup used to end with a whole page of optional profile fields; it was cut to make signup quick
+// (Kal). In its place, two quiet reminders until the profile has a photo, a major and a year:
+//  - a small dot on the student's own avatar (phone tab bar + desktop sidebar), always, until done;
+//  - a small card on Home, under the tiles. Its × hides it for this visit only (sessionStorage), so
+//    it comes back the next time they open Nestrel — "whenever they log in, if they haven't done it".
+// Both go the moment the profile is complete. Tapping either opens Edit profile.
+const PROFILE_NUDGE_HIDDEN = 'nestrel_pnudge_hidden';
+
+function profileMissing(u = getEffectiveUser()) {
+  if (!u || adminPreviewMode) return [];
+  return [!u.avatar_url && 'a photo', !u.major && 'your major', !u.year && 'your year'].filter(Boolean);
+}
+
+// Called from updateSNav() (js/auth.js), which runs at sign-in and after every profile save.
+function profileNudgeSync() {
+  const on = profileMissing().length > 0;
+  ['mTabAvatar', 'navAvatar'].forEach(id => document.getElementById(id)?.classList.toggle('has-nudge', on));
+  if (!on) document.getElementById('homeProfileNudge')?.remove();
+}
+
+function profileNudgeCardHTML() {
+  const missing = profileMissing();
+  if (!missing.length) return '';
+  try { if (sessionStorage.getItem(PROFILE_NUDGE_HIDDEN)) return ''; } catch (e) { /* private mode: show it */ }
+  const list = missing.length === 1 ? missing[0]
+    : missing.slice(0, -1).join(', ') + ' and ' + missing[missing.length - 1];
+  return `
+    <div class="pnudge" id="homeProfileNudge">
+      <button class="pnudge-main" onclick="openEditProfile()">
+        <span class="pnudge-ico">${icon('user', 20)}</span>
+        <span class="pnudge-text"><b>Finish your profile</b><span>Add ${esc(list)} · 1 min</span></span>
+        <span class="pnudge-go">Add</span>
+      </button>
+      <button class="pnudge-x" onclick="profileNudgeDismiss()" aria-label="Hide for now">${icon('x', 16)}</button>
+    </div>`;
+}
+
+function profileNudgeDismiss() {
+  try { sessionStorage.setItem(PROFILE_NUDGE_HIDDEN, '1'); } catch (e) { /* just hide it */ }
+  document.getElementById('homeProfileNudge')?.remove();
+}

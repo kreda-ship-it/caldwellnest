@@ -265,6 +265,13 @@ select.ap-input{cursor:pointer;}
 .ap-note{display:flex;gap:11px;padding:13px 15px;border-radius:13px;background:var(--brand-pale);color:var(--cat-housing-text);font-size:12.5px;line-height:1.55;}
 .ap-note svg{flex:none;margin-top:1px;}
 .ap-footnote{font-size:12.5px;color:var(--text-muted);text-align:center;}
+/* What to expect, on the signup page (2026-12-08): three numbered lines, so Caldwell's own approval
+   step reads as expected rather than as a wall. Quiet: no box, the numbers carry the structure. */
+.ap-expect{list-style:none;margin:0;padding:0;display:grid;gap:12px;}
+.ap-expect li{display:flex;align-items:flex-start;gap:12px;font-size:13.5px;line-height:1.5;color:var(--text-muted);}
+.ap-expect b{color:var(--text);font-weight:600;}
+.ap-expect-n{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-top:-1px;border-radius:50%;
+  background:var(--brand-pale);color:var(--brand);font-size:12.5px;font-weight:700;}
 .ap-aside{font-size:13.5px;text-align:center;}
 .ap .login-notyou{margin-top:0;font-size:13.5px;}
 .ap .login-notyou a{color:var(--accent-warm);text-decoration:none;}
@@ -5436,3 +5443,24 @@ body.offline-page{min-height:100vh;margin:0;display:grid;place-items:center;padd
 @keyframes ga-bob-down{0%,100%{transform:translate(-50%,0);}50%{transform:translate(-50%,8px);}}
 @keyframes ga-bob-up{0%,100%{transform:rotate(180deg) translateY(0);}50%{transform:rotate(180deg) translateY(8px);}}
 @media(prefers-reduced-motion:reduce){#getAppModal .ga-arrow{animation:none;}}
+
+/* ── Finish your profile (2026-12-08, js/profile.js profileNudge*) ─────────────────────────────
+   The dot: a small accent dot on the student's own avatar (phone tab bar + desktop sidebar) while
+   the profile is missing a photo, major or year. The card: Home, under the tiles, same family as the
+   Get the app card, with its own × (hides it for this visit only). */
+#mTabAvatar.has-nudge,#navAvatar.has-nudge{position:relative;}
+#mTabAvatar.has-nudge::after,#navAvatar.has-nudge::after{content:'';position:absolute;top:-1px;right:-2px;width:10px;height:10px;
+  border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg);}
+/* The phone tab shows the avatar only once signed in; the dot rides along with it. */
+
+.pnudge{display:flex;align-items:center;margin-top:12px;border:1px solid var(--border);border-radius:18px;background:var(--surface);}
+.pnudge-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 4px 10px 12px;border:0;background:none;
+  color:var(--text);font-family:'DM Sans',sans-serif;text-align:left;cursor:pointer;border-radius:18px 0 0 18px;}
+.pnudge-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--accent-pale);color:var(--accent-ink);}
+.pnudge-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.pnudge-text b{font-size:15px;}
+.pnudge-text span{font-size:13px;color:var(--text-muted);}
+.pnudge-go{flex:none;padding:7px 16px;border-radius:var(--radius-pill);background:var(--brand);color:#fff;font-size:14px;font-weight:700;}
+.pnudge-x{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-right:4px;border:0;border-radius:50%;background:none;color:var(--text-faint);cursor:pointer;}
+.pnudge-x:hover{background:var(--bg-alt);color:var(--text);}
+.pnudge-main:focus-visible,.pnudge-x:focus-visible{outline:2px solid var(--brand-mid);outline-offset:2px;}

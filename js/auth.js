@@ -927,6 +927,9 @@ function updateSNav() {
   } else {
     document.getElementById('mtab-you')?.classList.remove('has-avatar');
   }
+  // The "finish your profile" dot on the avatar (js/profile.js). Here because this runs at sign-in,
+  // sign-out and after every profile save — exactly when the dot can change.
+  if (typeof profileNudgeSync === 'function') profileNudgeSync();
 }
 
 function getCNIdentity() {

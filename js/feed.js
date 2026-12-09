@@ -701,6 +701,7 @@ async function renderFeed() {
         ${feedBetaHTML()}
       </div>
       <nav class="home-tiles" id="homeTiles" aria-label="Shortcuts">${feedTilesHTML()}</nav>
+      ${typeof profileNudgeCardHTML === 'function' ? profileNudgeCardHTML() : ''}
       ${feedGetAppHTML()}
       <div class="home-chips" id="homeChips">${feedChipsHTML()}</div>
     </section>`;
