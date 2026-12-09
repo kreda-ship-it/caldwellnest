@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Nestrel">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2026-12-08b">
+<link rel="stylesheet" href="styles.css?v=2026-12-08c">
 <!-- Supabase, pinned to one exact version with an integrity fingerprint (2026-09-25).
      This script holds every visitor's login, so it must not change without us knowing. `@2` meant
      "whatever the newest 2.x is" — a hijacked release would have reached every visitor on its
@@ -1386,6 +1386,27 @@
   </div>
 </div>
 
+<!-- SIGNING YOU IN (2026-12-08) — js/auth.js signinWait*. Up while the app finishes a Google sign-in,
+     so the wait is never a blank screen. .is-trouble swaps the spinner for a message and two ways
+     out, when the student's profile could not be loaded after several tries. -->
+<div class="auth-screen" id="signinScreen" role="status" aria-live="polite">
+  <div class="auth-screen-inner">
+    <div class="auth-screen-card-wrap">
+      <div class="auth-brand">Nest<span>rel</span></div>
+      <div class="si-wait">
+        <span class="si-spinner" aria-hidden="true"></span>
+        <p class="si-wait-text">Signing you in…</p>
+      </div>
+      <div class="auth-card si-trouble">
+        <div class="auth-card-title">We couldn't finish signing you in</div>
+        <p class="auth-card-body">Your account is safe. The connection probably dropped for a moment. Try again, and if it keeps happening, sign out and sign back in.</p>
+        <button class="btn-full btn-brand" id="signinRetryBtn" onclick="signinRetry()">Try again</button>
+        <button class="si-signout" onclick="signinSignOut()">Sign out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- SET A NEW PASSWORD — shown when a student returns from a reset email link -->
 <div class="auth-screen" id="resetPwScreen">
   <div class="auth-screen-inner">
@@ -2060,7 +2081,7 @@
 <script src="js/utils.js?v=2026-09-27a"></script>
 <script src="js/favorites.js?v=2026-09-11a"></script>
 <script src="js/data.js?v=2026-10-01b"></script>
-<script src="js/auth.js?v=2026-10-12a"></script>
+<script src="js/auth.js?v=2026-12-08a"></script>
 <script src="js/profile.js?v=2026-10-12a"></script>
 <script src="js/listings.js?v=2026-10-12b"></script>
 <script src="js/books.js?v=2026-10-05a"></script>
@@ -2078,7 +2099,7 @@
 <script src="js/feedback-admin.js?v=2026-10-05b"></script>
 <script src="js/pwa.js?v=2026-10-12b"></script>
 <script src="js/push.js?v=2026-10-12b"></script>
-  <script src="js/boot.js?v=2026-10-12b"></script>
+  <script src="js/boot.js?v=2026-12-08a"></script>
 
 <!-- DETAIL DRAWER -->
 <div class="hdrawer-overlay" id="hDrawerOverlay" onclick="closeHDrawer()"></div>

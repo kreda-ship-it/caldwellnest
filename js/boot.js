@@ -54,7 +54,10 @@ if (!adminPreviewMode && !_recoveryMode) {
   else if (getPriorUser()) showPage('feed');
 }
 
-(async () => {
+// Where a page load goes once the saved login is known. Named (it used to be an unnamed function run
+// on the spot) so the lines after it can catch anything that goes wrong inside and always take the
+// "Signing you in…" screen down again (2026-12-08; see signinWaitShow in js/auth.js).
+async function bootRestore() {
   if (adminPreviewMode) return;
   // Mid-reset: the session is real but the student has not set their password yet.
   if (_recoveryMode) return;
@@ -108,8 +111,10 @@ if (!adminPreviewMode && !_recoveryMode) {
   }
 
   // Student session — restore normally
-  const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', session.user.id).single();
-  if (!profile) return;
+  // Retried, not read once: a single failed read used to stop here silently and leave the student
+  // looking at a stuck screen until they refreshed (fetchOwnProfile in js/auth.js).
+  const profile = await fetchOwnProfile(session.user.id);
+  if (!profile) { signinWaitTrouble(); return; }
 
   if (profile.status === 'suspended') {
     const { data: sh } = await supabaseClient.from('suspension_history').select('id').eq('profile_id', profile.id).eq('action', 'suspended').order('created_at', { ascending: false }).limit(1).maybeSingle();
@@ -183,4 +188,16 @@ if (!adminPreviewMode && !_recoveryMode) {
   startGlobalMsgListener(session.user.id);
   startNotifListener(session.user.id);
   startProfileListener(session.user.id);
-})();
+}
+
+// Back from Google: say so straight away, so the wait is never a blank screen.
+if (_fromGoogle && !adminPreviewMode && !_recoveryMode) signinWaitShow();
+bootRestore()
+  .catch(e => {
+    console.error('[boot] could not finish starting', e);
+    // Only take the screen for someone who was signing in and never got in. A visitor who was
+    // never signed in still has the front page; a student already in the app (sUser is set) keeps
+    // it, because a late hiccup (a live listener, say) must not cover a page that works.
+    if (!sUser && (_fromGoogle || getPriorUser())) signinWaitTrouble();
+  })
+  .finally(signinWaitDone);

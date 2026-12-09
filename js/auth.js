@@ -532,8 +532,8 @@ async function submitSetupProfile() {
 async function skipSetupProfile() { await finishSetup(); }
 
 async function finishSetup() {
-  const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', _gfUser.id).single();
-  if (!profile) { toast('Your account is ready, but could not be loaded. Please refresh the page.'); return; }
+  const profile = await fetchOwnProfile(_gfUser.id);
+  if (!profile) { hideGoogleFinishScreen(); signinWaitTrouble(); return; }
   hideGoogleFinishScreen();
   _gfUser = null;
   await enterStudentSession(profile, profile.id, 'Welcome to Nestrel, ' + (profile.display_name || profile.first_name) + '!');
@@ -547,6 +547,52 @@ async function cancelGoogleFinish() {
   _gfUser = null;
   hideGoogleFinishScreen();
   showPage('home');
+}
+
+// ---- Signing in: never a blank or stuck screen (2026-12-08) ----
+// Some students saw the screen go dark after Google sign-in and had to refresh and wait. The weak
+// spot: the app read the student's profile ONCE, and if that one read hiccuped (a slow or switching
+// campus Wi-Fi), boot.js simply stopped — no message, no retry — leaving whatever was on screen.
+// Now: a "Signing you in…" screen while it works (#signinScreen, shown by boot.js on the way back
+// from Google), the profile read retried, and if it still fails, a plain screen with Try again and
+// Sign out instead of silence.
+
+// The signed-in student's own profile row, tried up to 4 times over about 4 seconds. Returns null
+// only when every try failed. maybeSingle(), not single(): "no row yet" is a retry, not an error.
+async function fetchOwnProfile(userId, tries = 4) {
+  for (let i = 0; i < tries; i++) {
+    const { data, error } = await supabaseClient.from('profiles').select('*').eq('id', userId).maybeSingle();
+    if (data) return data;
+    if (error) console.warn('[fetchOwnProfile] try ' + (i + 1), error.message);
+    if (i < tries - 1) await new Promise(r => setTimeout(r, 700 * (i + 1)));
+  }
+  return null;
+}
+
+function signinWaitShow() {
+  const el = document.getElementById('signinScreen');
+  if (!el) return;
+  el.classList.remove('is-trouble');
+  el.classList.add('is-on');
+}
+// Called when boot has decided where to go. Leaves the trouble message up if it is showing.
+function signinWaitDone() {
+  const el = document.getElementById('signinScreen');
+  if (el && !el.classList.contains('is-trouble')) el.classList.remove('is-on');
+}
+function signinWaitTrouble() {
+  const el = document.getElementById('signinScreen');
+  if (!el) return;
+  el.classList.add('is-on', 'is-trouble');
+  document.getElementById('signinRetryBtn')?.focus();
+}
+function signinRetry() { window.location.reload(); }
+// The way out when retrying will never work (for example, an account that no longer exists).
+async function signinSignOut() {
+  // scope 'local': forget the login on this device without asking the server, which may be the
+  // very thing that is unreachable right now.
+  try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) { /* nothing more to do */ }
+  window.location.replace(window.location.pathname);
 }
 
 // ---- Email verification gate ----

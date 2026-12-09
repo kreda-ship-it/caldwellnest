@@ -161,6 +161,20 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .auth-card-title{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:10px;}
 .auth-card-body{font-size:14px;color:var(--text-muted);line-height:1.6;margin:0 0 20px;}
 .auth-card-field{text-align:left;}
+/* "Signing you in…" (2026-12-08, js/auth.js signinWait*): a spinner while a Google sign-in finishes;
+   .is-trouble swaps it for a card with Try again / Sign out. Above every other auth screen, so the
+   trouble message can never be hidden behind one. */
+#signinScreen{z-index:650;}
+.si-wait{display:flex;flex-direction:column;align-items:center;gap:14px;}
+.si-spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--brand-pale);border-top-color:var(--brand-mid);animation:si-spin .8s linear infinite;}
+@keyframes si-spin{to{transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){.si-spinner{animation-duration:2.4s;}}
+.si-wait-text{margin:0;font-size:15px;color:var(--text-muted);}
+.si-trouble{display:none;}
+#signinScreen.is-trouble .si-wait{display:none;}
+#signinScreen.is-trouble .si-trouble{display:block;}
+.si-signout{margin-top:12px;padding:8px 12px;border:0;background:none;font:600 14px 'DM Sans',sans-serif;color:var(--text-muted);cursor:pointer;}
+.si-signout:hover{color:var(--text);}
 /* ============================================================
    AUTH PAGES — log in, sign up, and the Google setup steps (2026-09-23)
    Built from the Nestrel Redesign canvas (LogIn + SignUp boards). Every class is prefixed
