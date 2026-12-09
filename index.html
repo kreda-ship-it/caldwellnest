@@ -1287,10 +1287,10 @@
   <div class="ap">
     <div class="ap-top">
       <button type="button" class="ap-back" onclick="closeModal('signupModal')" aria-label="Back"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="20" y1="12" x2="5" y2="12"/><polyline points="11 6 5 12 11 18"/></svg></button>
-      <div class="ap-step">Step 1 of 3</div>
+      <div class="ap-step">Step 1 of 2</div>
       <span class="ap-top-spacer"></span>
     </div>
-    <div class="ap-bars"><span class="on"></span><span></span><span></span></div>
+    <div class="ap-bars"><span class="on"></span><span></span></div>
     <div class="ap-body">
 
     <div id="signupMain" class="ap-stack">
@@ -1442,20 +1442,23 @@
   </div>
 </div>
 
-<!-- SET UP YOUR ACCOUNT — steps 2 and 3 of signup, shown once after a student's first
-     "Continue with Google" (step 1). After the Nestrel Redesign canvas (SignUp board, "Set up your
-     profile"). See showGoogleFinishScreen() in js/auth.js.
-       Step 2 (required): name, username, password, consent -> complete_google_signup().
-       Step 3 (optional, skippable): photo, display name, bio, pronouns, major, year.
+<!-- SET UP YOUR ACCOUNT — step 2 of signup, shown once after a student's first "Continue with Google"
+     (step 1). After the Nestrel Redesign canvas (SignUp board, "Set up your profile"). See
+     showGoogleFinishScreen() in js/auth.js.
+       Step 2 (required): name, username, password, one agreement box -> complete_google_signup(),
+       then straight into the app.
+       The old step 3 ("Make it yours": photo, display name, bio, pronouns, major, year) is NOT shown
+       since 2026-12-08 — Kal asked for a simpler signup; all of it lives in Edit profile. Its form
+       stays below (#gfStepProfile) so it can come back by calling gfShowStep(3) again.
      The avatar and name at the top are a live preview of what classmates will see. -->
 <div class="auth-screen" id="googleFinishScreen">
   <div class="ap">
     <div class="ap-top">
       <span class="ap-top-spacer"></span>
-      <div class="ap-step" id="gfStepLabel">Step 2 of 3</div>
+      <div class="ap-step" id="gfStepLabel">Step 2 of 2</div>
       <span class="ap-top-spacer"></span>
     </div>
-    <div class="ap-bars"><span class="on"></span><span class="on"></span><span id="gfBar3"></span></div>
+    <div class="ap-bars"><span class="on"></span><span class="on"></span></div>
     <div class="ap-body">
 
       <div class="ap-preview">
@@ -1491,20 +1494,14 @@
             <button type="button" class="ap-eye" onclick="togglePassword('gfPass',this)" aria-label="Show password"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
         </div>
-        <!-- target="_blank" is load-bearing: without it, opening the Terms navigates this tab
-             away and loses the half-filled form. -->
-        <label class="ap-check">
-          <input type="checkbox" id="gfAgree">
-          <span>I'm 18+, I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, and I'm a current Caldwell student.</span>
-        </label>
-        <!-- The beta acknowledgement (2026-09-25), in red on purpose: its own unticked box the
-             student has to tick — the clearest form of agreement (a "clickwrap") — for the one
-             thing a beta tester can most easily miss: this is live, and they answer for what they
-             do on it. Both boxes are required; the Terms version recorded at signup
-             (TERMS_VERSION) covers both, since neither can be skipped. -->
+        <!-- ONE agreement box (2026-12-08; there were two). Still unticked by default and required —
+             the clearest form of agreement (a "clickwrap") — and still in the warning colour, because
+             it carries the beta acknowledgement: this is live, and the student answers for what they
+             do on it. The Terms version recorded at signup (TERMS_VERSION) covers all of it.
+             target="_blank" is load-bearing: opening the Terms here must not lose the half-filled form. -->
         <label class="ap-check ap-check-warn">
-          <input type="checkbox" id="gfBeta">
-          <span>I understand Nestrel is a live beta: the people, listings and messages are real, and I'm personally responsible for everything I post and do here. Breaking the law or Caldwell's rules can get me banned and reported (<a href="terms.html#accountable" target="_blank" rel="noopener">Terms, section 05</a>).</span>
+          <input type="checkbox" id="gfAgree">
+          <span>I'm 18+ and a current Caldwell student. I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, and I understand Nestrel is a live beta: the people, listings and messages are real, and I'm responsible for everything I post and do here (<a href="terms.html#accountable" target="_blank" rel="noopener">Terms, section 05</a>).</span>
         </label>
         <div class="login-error" id="gfErr"></div>
         <button class="ap-pill" type="submit" id="gfSubmitBtn"><span>Create my account</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg></button>
@@ -2107,7 +2104,7 @@
 <script src="js/utils.js?v=2026-09-27a"></script>
 <script src="js/favorites.js?v=2026-09-11a"></script>
 <script src="js/data.js?v=2026-10-01b"></script>
-<script src="js/auth.js?v=2026-12-08a"></script>
+<script src="js/auth.js?v=2026-12-08b"></script>
 <script src="js/profile.js?v=2026-10-12a"></script>
 <script src="js/listings.js?v=2026-10-12b"></script>
 <script src="js/books.js?v=2026-10-05a"></script>

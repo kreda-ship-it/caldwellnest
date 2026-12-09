@@ -326,7 +326,7 @@ async function suggestUsername(email) {
   return '';
 }
 
-// ---- The setup page: steps 2 and 3 of signup (#googleFinishScreen) ----
+// ---- The setup page: step 2 of signup (#googleFinishScreen; its old step 3 is switched off) ----
 // Step 2 (required) creates the login: name, username, password, consent. Step 3 (optional)
 // personalises the profile and can be skipped. The avatar and name at the top are a live
 // preview of what classmates will see, updated as the student types.
@@ -359,8 +359,8 @@ async function showGoogleFinishScreen(user, profile) {
 function gfShowStep(n) {
   document.getElementById('gfStepAccount').classList.toggle('is-hidden', n !== 2);
   document.getElementById('gfStepProfile').classList.toggle('is-hidden', n !== 3);
-  document.getElementById('gfStepLabel').textContent = 'Step ' + n + ' of 3';
-  document.getElementById('gfBar3').classList.toggle('on', n === 3);
+  // Signup is two steps since 2026-12-08; step 3 is only reachable if it is switched back on.
+  document.getElementById('gfStepLabel').textContent = n === 3 ? 'Almost done' : 'Step ' + n + ' of 2';
   // The photo is part of step 3 only, so it is saved (or skipped) with the rest of it.
   document.getElementById('gfPhotoBtn').disabled = n !== 3;
   document.getElementById('googleFinishScreen').scrollTo(0, 0);
@@ -427,13 +427,12 @@ function hideGoogleFinishScreen() {
   ['gfPass', 'gfUsername', 'gfDisplayName', 'gfBio', 'gfPronouns', 'gfMajor', 'gfYear']
     .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   document.getElementById('gfAgree').checked = false;
-  document.getElementById('gfBeta').checked = false;
   ['gfErr', 'gfProfileErr'].forEach(id => { document.getElementById(id).style.display = 'none'; });
   _gfPhotoFile = null;
   gfShowStep(2);
 }
 
-// Step 2 → the account exists. Moves on to step 3 instead of into the app.
+// Step 2 → the account exists, and the student goes straight into the app (finishSetup).
 async function submitGoogleFinish() {
   const first    = document.getElementById('gfFirst').value.trim();
   const last     = document.getElementById('gfLast').value.trim();
@@ -451,13 +450,9 @@ async function submitGoogleFinish() {
   if (!USERNAME_RE.test(username)) { showErr('Username must be 3–20 characters: letters, numbers, and underscores only.'); return; }
   if (RESERVED_USERNAMES.has(username)) { showErr('That username is reserved. Please choose another.'); return; }
   if (!pass || pass.length < MIN_PASSWORD_LENGTH) { showErr(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`); return; }
+  // One box since 2026-12-08: 18+, Caldwell student, Terms + Privacy, and the beta acknowledgement.
   if (!document.getElementById('gfAgree').checked) {
-    showErr('Please confirm you are 18+ and agree to the Terms and Privacy Policy.');
-    return;
-  }
-  // The beta acknowledgement: this is live, and the student answers for what they do on it.
-  if (!document.getElementById('gfBeta').checked) {
-    showErr('Please tick the red box to confirm you understand Nestrel is a live beta and that you are responsible for what you post and do.');
+    showErr('Please tick the box to confirm you are 18+, agree to the Terms and Privacy Policy, and understand Nestrel is a live beta.');
     return;
   }
   if (!_gfUser) { showErr('Your Google sign-in has expired. Please cancel and try again.'); return; }
@@ -476,7 +471,7 @@ async function submitGoogleFinish() {
 
     // Consent's timestamp is set by the database with now(); only the VERSION is sent.
     // A time supplied by the browser is a number the sender picked; a server clock isn't.
-    // Major and year are saved on step 3 instead, with the rest of the profile.
+    // Major and year are left for Edit profile.
     const { error } = await supabaseClient.rpc('complete_google_signup', {
       p_first: first, p_last: last, p_username: username,
       p_major: null, p_year: null, p_terms_version: TERMS_VERSION
@@ -489,7 +484,9 @@ async function submitGoogleFinish() {
 
     logEvent('student_signup', { targetType: 'student', targetId: _gfUser.id, targetLabel: first + ' ' + last, school: _gfUser.school });
     document.getElementById('gfPass').value = '';
-    gfShowStep(3);
+    // Straight into the app (2026-12-08). The optional profile details (photo, bio, major…) were a
+    // third step; they now wait in Edit profile, where they always lived too.
+    await finishSetup();
   } finally {
     btn.disabled = false; label.textContent = 'Create my account';
   }
